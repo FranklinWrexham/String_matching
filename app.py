@@ -2,6 +2,9 @@
 import streamlit as st
 import time
 import statistics
+import io
+
+from pypdf import PdfReader
 
 from algorithm import (
     naive_string_matching,
