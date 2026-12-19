@@ -3,7 +3,7 @@ import streamlit as st
 import time
 import statistics
 
-from algorithms import (
+from algorithm import (
     naive_string_matching,
     kmp_string_matching
 )
