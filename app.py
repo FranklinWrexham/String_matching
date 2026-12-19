@@ -32,6 +32,7 @@ st.write(
 st.divider()
 
 
+
 # ==========================================
 # 2. DOCUMENT INPUT
 # ==========================================
@@ -40,25 +41,65 @@ st.header("1. Upload or Enter Your Document")
 
 input_method = st.radio(
     "Choose your input method:",
-    ["Upload a text file", "Paste text"],
+    ["Upload a file", "Paste text"],
     horizontal=True
 )
 
 text = ""
 
-if input_method == "Upload a text file":
+if input_method == "Upload a file":
 
     uploaded_file = st.file_uploader(
-        "Choose a .txt file",
-        type=["txt"]
+        "Upload your document",
+        type=["txt", "pdf"]
     )
 
     if uploaded_file is not None:
 
-        text = uploaded_file.getvalue().decode(
-            "utf-8",
-            errors="replace"
-        )
+        file_extension = uploaded_file.name.split(".")[-1].lower()
+
+        try:
+
+            if file_extension == "txt":
+
+                text = uploaded_file.getvalue().decode(
+                    "utf-8",
+                    errors="replace"
+                )
+
+            elif file_extension == "pdf":
+
+                pdf_reader = PdfReader(
+                    io.BytesIO(uploaded_file.getvalue())
+                )
+
+                extracted_pages = []
+
+                for page in pdf_reader.pages:
+
+                    page_text = page.extract_text()
+
+                    if page_text:
+                        extracted_pages.append(page_text)
+
+                text = "\n".join(extracted_pages)
+
+                st.success(
+                    f"PDF successfully processed! "
+                    f"{len(pdf_reader.pages)} pages extracted."
+                )
+
+                if not text.strip():
+
+                    st.warning(
+                        "No extractable text found. "
+                        "This PDF may contain scanned images. "
+                        "OCR is required for scanned PDFs."
+                    )
+
+        except Exception as e:
+
+            st.error(f"Error processing file: {e}")
 
 else:
 
@@ -66,6 +107,23 @@ else:
         "Paste your document below:",
         height=250,
         placeholder="Enter or paste your document..."
+    )
+
+
+# Document information
+
+if text:
+
+    col1, col2 = st.columns(2)
+
+    col1.metric(
+        "Document Length",
+        f"{len(text):,} characters"
+    )
+
+    col2.metric(
+        "Word Count",
+        f"{len(text.split()):,}"
     )
 
 
