@@ -235,16 +235,16 @@ if st.button("Run Search", type="primary"):
 
                 if name == "KMP":
 
-    matches, comparisons, preprocessing_comparisons = function(
-        text,
-        pattern
+                  matches, comparisons, preprocessing_comparisons = function(
+                  text,
+                  pattern
     )
 
-else:
+                else:
 
-    matches, comparisons = function(
-        text,
-        pattern
+                  matches, comparisons = function(
+                  text,
+                  pattern
     )
 
     preprocessing_comparisons = 0
