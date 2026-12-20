@@ -32,7 +32,6 @@ st.write(
 st.divider()
 
 
-
 # ==========================================
 # 2. DOCUMENT INPUT
 # ==========================================
@@ -51,7 +50,7 @@ if input_method == "Upload a file":
 
     uploaded_file = st.file_uploader(
         "Upload your document",
-        type=["txt", "pdf"]
+        type=["txt", "pdf", "log"]
     )
 
     if uploaded_file is not None:
@@ -60,7 +59,7 @@ if input_method == "Upload a file":
 
         try:
 
-            if file_extension == "txt":
+            if file_extension in ["txt", "log"]:
 
                 text = uploaded_file.getvalue().decode(
                     "utf-8",
@@ -93,7 +92,6 @@ if input_method == "Upload a file":
 
                     st.warning(
                         "No extractable text found. "
-                        "This PDF may contain scanned images. "
                         "OCR is required for scanned PDFs."
                     )
 
@@ -101,29 +99,13 @@ if input_method == "Upload a file":
 
             st.error(f"Error processing file: {e}")
 
+
 else:
 
     text = st.text_area(
         "Paste your document below:",
         height=250,
         placeholder="Enter or paste your document..."
-    )
-
-
-# Document information
-
-if text:
-
-    col1, col2 = st.columns(2)
-
-    col1.metric(
-        "Document Length",
-        f"{len(text):,} characters"
-    )
-
-    col2.metric(
-        "Word Count",
-        f"{len(text.split()):,}"
     )
 
 
@@ -218,7 +200,9 @@ if st.button("Run Search", type="primary"):
             )
 
 
-        # Execute selected algorithms
+        # ==================================
+        # EXECUTE SELECTED ALGORITHMS
+        # ==================================
 
         for name, function in selected_algorithms.items():
 
@@ -226,6 +210,7 @@ if st.button("Run Search", type="primary"):
 
             matches = []
             comparisons = 0
+            preprocessing_comparisons = 0
 
             # Repeat search five times
 
@@ -235,28 +220,47 @@ if st.button("Run Search", type="primary"):
 
                 if name == "KMP":
 
-                  matches, comparisons, preprocessing_comparisons = function(
-                  text,
-                  pattern
-    )
+                    (
+                        matches,
+                        comparisons,
+                        preprocessing_comparisons
+                    ) = function(
+                        text,
+                        pattern
+                    )
 
                 else:
 
-                  matches, comparisons = function(
-                  text,
-                  pattern
-    )
+                    matches, comparisons = function(
+                        text,
+                        pattern
+                    )
 
-    preprocessing_comparisons = 0
                 end = time.perf_counter()
 
                 execution_times.append(end - start)
+
+
+            # Calculate total comparisons
+
+            total_comparisons = (
+                comparisons + preprocessing_comparisons
+            )
+
+
+            # Store results
 
             results[name] = {
 
                 "matches": matches,
 
                 "comparisons": comparisons,
+
+                "preprocessing_comparisons": (
+                    preprocessing_comparisons
+                ),
+
+                "total_comparisons": total_comparisons,
 
                 "execution_time": statistics.median(
                     execution_times
@@ -280,7 +284,7 @@ if st.button("Run Search", type="primary"):
             )
 
             col2.metric(
-                "Character Comparisons",
+                "Search Comparisons",
                 f'{result["comparisons"]:,}'
             )
 
@@ -289,11 +293,35 @@ if st.button("Run Search", type="primary"):
                 f'{result["execution_time"]:.8f} seconds'
             )
 
+
+            # Additional KMP measurements
+
+            if name == "KMP":
+
+                st.write("KMP Preprocessing Information")
+
+                col1, col2 = st.columns(2)
+
+                col1.metric(
+                    "LPS Preprocessing Comparisons",
+                    f'{result["preprocessing_comparisons"]:,}'
+                )
+
+                col2.metric(
+                    "Total Comparisons",
+                    f'{result["total_comparisons"]:,}'
+                )
+
+
+            # Display matching positions
+
             if result["matches"]:
 
                 st.success("Pattern found!")
 
-                st.write("Matching positions (zero-based):")
+                st.write(
+                    "Matching positions (zero-based):"
+                )
 
                 st.write(result["matches"])
 
@@ -317,6 +345,9 @@ if st.button("Run Search", type="primary"):
 
             st.header("5. Algorithm Comparison")
 
+
+            # Verify matching positions
+
             if naive["matches"] == kmp["matches"]:
 
                 st.success(
@@ -329,23 +360,47 @@ if st.button("Run Search", type="primary"):
                     "The algorithms returned different matching positions."
                 )
 
+
+            # Comparison table
+
             comparison_table = {
 
                 "Measurement": [
+
                     "Number of matches",
-                    "Character comparisons",
+
+                    "Search character comparisons",
+
+                    "Preprocessing comparisons",
+
+                    "Total comparisons",
+
                     "Median execution time (seconds)"
                 ],
 
                 "Naive": [
+
                     len(naive["matches"]),
+
                     naive["comparisons"],
+
+                    "N/A",
+
+                    naive["total_comparisons"],
+
                     naive["execution_time"]
                 ],
 
                 "KMP": [
+
                     len(kmp["matches"]),
+
                     kmp["comparisons"],
+
+                    kmp["preprocessing_comparisons"],
+
+                    kmp["total_comparisons"],
+
                     kmp["execution_time"]
                 ]
             }
