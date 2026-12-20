@@ -233,11 +233,21 @@ if st.button("Run Search", type="primary"):
 
                 start = time.perf_counter()
 
-                matches, comparisons = function(
-                    text,
-                    pattern
-                )
+                if name == "KMP":
 
+    matches, comparisons, preprocessing_comparisons = function(
+        text,
+        pattern
+    )
+
+else:
+
+    matches, comparisons = function(
+        text,
+        pattern
+    )
+
+    preprocessing_comparisons = 0
                 end = time.perf_counter()
 
                 execution_times.append(end - start)
