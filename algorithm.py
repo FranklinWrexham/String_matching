@@ -79,22 +79,47 @@ def compute_lps(pattern):
 # 3. KMP STRING MATCHING ALGORITHM
 # ==========================================
 
+
 def kmp_string_matching(text, pattern):
 
     n = len(text)
     m = len(pattern)
 
     matches = []
-    comparisons = 0
 
     if m == 0:
         raise ValueError("Pattern cannot be empty")
 
     if m > n:
-        return matches, comparisons
+        return matches, 0, 0
 
-    # Generate LPS array
-    lps = compute_lps(pattern)
+    # LPS preprocessing
+    preprocessing_comparisons = 0
+
+    lps = [0] * m
+    length = 0
+    k = 1
+
+    while k < m:
+
+        preprocessing_comparisons += 1
+
+        if pattern[k] == pattern[length]:
+
+            length += 1
+            lps[k] = length
+            k += 1
+
+        else:
+
+            if length != 0:
+                length = lps[length - 1]
+            else:
+                lps[k] = 0
+                k += 1
+
+    # Actual text searching
+    comparisons = 0
 
     i = 0
     j = 0
@@ -108,23 +133,20 @@ def kmp_string_matching(text, pattern):
             i += 1
             j += 1
 
-        if j == m:
+            if j == m:
 
-            matches.append(i - j)
-
-            j = lps[j - 1]
-
-        elif i < n and text[i] != pattern[j]:
-
-            if j != 0:
-
+                matches.append(i - j)
                 j = lps[j - 1]
 
-            else:
+        else:
 
+            if j != 0:
+                j = lps[j - 1]
+            else:
                 i += 1
 
-    return matches, comparisons
+    return matches, comparisons, preprocessing_comparisons
+
 
 
 
