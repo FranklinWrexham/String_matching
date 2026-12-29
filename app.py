@@ -365,48 +365,53 @@ if st.button("Run Search", type="primary"):
 
             comparison_table = {
 
-                "Measurement": [
+    "Measurement": [
 
-                    "Number of matches",
+        "Search Pattern",
 
-                    "Search character comparisons",
+        "Number of matches",
 
-                    "Preprocessing comparisons",
+        "Search character comparisons",
 
-                    "Total comparisons",
+        "Preprocessing comparisons",
 
-                    "Median execution time (seconds)"
-                ],
+        "Total comparisons",
 
-                "Naive": [
+        "Median execution time (seconds)"
+    ],
 
-                    len(naive["matches"]),
+    "Naive": [
 
-                    naive["comparisons"],
+        pattern,
 
-                    "N/A",
+        len(naive["matches"]),
 
-                    naive["total_comparisons"],
+        naive["comparisons"],
 
-                    naive["execution_time"]
-                ],
+        "N/A",
 
-                "KMP": [
+        naive["total_comparisons"],
 
-                    len(kmp["matches"]),
+        naive["execution_time"]
+    ],
 
-                    kmp["comparisons"],
+    "KMP": [
 
-                    kmp["preprocessing_comparisons"],
+        pattern,
 
-                    kmp["total_comparisons"],
+        len(kmp["matches"]),
 
-                    kmp["execution_time"]
-                ]
-            }
+        kmp["comparisons"],
 
-            st.table(comparison_table)
+        kmp["preprocessing_comparisons"],
 
+        kmp["total_comparisons"],
+
+        kmp["execution_time"]
+    ]
+}
+
+st.table(comparison_table)
 
 # ==========================================
 # 8. FOOTER
