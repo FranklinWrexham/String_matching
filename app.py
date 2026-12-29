@@ -334,7 +334,7 @@ if st.button("Run Search", type="primary"):
             st.divider()
 
 
-        # ==================================
+            # ==================================
         # 7. COMPARE BOTH ALGORITHMS
         # ==================================
 
@@ -344,7 +344,6 @@ if st.button("Run Search", type="primary"):
             kmp = results["KMP"]
 
             st.header("5. Algorithm Comparison")
-
 
             # Verify matching positions
 
@@ -360,66 +359,40 @@ if st.button("Run Search", type="primary"):
                     "The algorithms returned different matching positions."
                 )
 
-
             # Comparison table
 
             comparison_table = {
 
-    "Measurement": [
+                "Measurement": [
 
-        "Search Pattern",
+                    "Search Pattern",
+                    "Number of matches",
+                    "Search character comparisons",
+                    "Preprocessing comparisons",
+                    "Total comparisons",
+                    "Median execution time (seconds)"
+                ],
 
-        "Number of matches",
+                "Naive": [
 
-        "Search character comparisons",
+                    pattern,
+                    len(naive["matches"]),
+                    naive["comparisons"],
+                    "N/A",
+                    naive["total_comparisons"],
+                    naive["execution_time"]
+                ],
 
-        "Preprocessing comparisons",
+                "KMP": [
 
-        "Total comparisons",
+                    pattern,
+                    len(kmp["matches"]),
+                    kmp["comparisons"],
+                    kmp["preprocessing_comparisons"],
+                    kmp["total_comparisons"],
+                    kmp["execution_time"]
+                ]
+            }
 
-        "Median execution time (seconds)"
-    ],
-
-    "Naive": [
-
-        pattern,
-
-        len(naive["matches"]),
-
-        naive["comparisons"],
-
-        "N/A",
-
-        naive["total_comparisons"],
-
-        naive["execution_time"]
-    ],
-
-    "KMP": [
-
-        pattern,
-
-        len(kmp["matches"]),
-
-        kmp["comparisons"],
-
-        kmp["preprocessing_comparisons"],
-
-        kmp["total_comparisons"],
-
-        kmp["execution_time"]
-    ]
-}
-
-st.table(comparison_table)
-
-# ==========================================
-# 8. FOOTER
-# ==========================================
-
-st.divider()
-
-st.caption(
-    "String Matching Algorithm Evaluator | "
-    "Naive String Matching and KMP"
-)
+            # Display comparison table
+            st.table(comparison_table)
