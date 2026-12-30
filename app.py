@@ -99,7 +99,6 @@ if input_method == "Upload a file":
 
             st.error(f"Error processing file: {e}")
 
-
 else:
 
     text = st.text_area(
@@ -139,7 +138,6 @@ pattern = st.text_input(
     "Search for a word or phrase:",
     placeholder="Enter your search pattern..."
 )
-
 
 st.divider()
 
@@ -199,178 +197,185 @@ if st.button("Run Search", type="primary"):
                 kmp_string_matching
             )
 
-
         # ==================================
         # EXECUTE SELECTED ALGORITHMS
         # ==================================
 
-        for name, function in selected_algorithms.items():
+        try:
 
-            execution_times = []
+            for name, function in selected_algorithms.items():
 
-            matches = []
-            comparisons = 0
-            preprocessing_comparisons = 0
+                execution_times = []
 
-            # Repeat search five times
+                matches = []
+                comparisons = 0
+                preprocessing_comparisons = 0
 
-            for run in range(5):
+                # Repeat search five times
 
-                start = time.perf_counter()
+                for run in range(5):
+
+                    start = time.perf_counter()
+
+                    if name == "KMP":
+
+                        (
+                            matches,
+                            comparisons,
+                            preprocessing_comparisons
+                        ) = function(
+                            text,
+                            pattern
+                        )
+
+                    else:
+
+                        matches, comparisons = function(
+                            text,
+                            pattern
+                        )
+
+                    end = time.perf_counter()
+
+                    execution_times.append(end - start)
+
+                # Calculate total comparisons
+
+                total_comparisons = (
+                    comparisons + preprocessing_comparisons
+                )
+
+                # Store results
+
+                results[name] = {
+
+                    "matches": matches,
+
+                    "comparisons": comparisons,
+
+                    "preprocessing_comparisons": (
+                        preprocessing_comparisons
+                    ),
+
+                    "total_comparisons": total_comparisons,
+
+                    "execution_time": statistics.median(
+                        execution_times
+                    )
+                }
+
+        except ValueError as e:
+
+            st.error(f"Search error: {e}")
+
+        # ==================================
+        # 6. DISPLAY RESULTS
+        # ==================================
+
+        if results:
+
+            for name, result in results.items():
+
+                st.subheader(name)
+
+                col1, col2, col3 = st.columns(3)
+
+                col1.metric(
+                    "Number of Matches",
+                    len(result["matches"])
+                )
+
+                col2.metric(
+                    "Search Comparisons",
+                    f'{result["comparisons"]:,}'
+                )
+
+                col3.metric(
+                    "Median Execution Time",
+                    f'{result["execution_time"]:.8f} seconds'
+                )
 
                 if name == "KMP":
 
-                    (
-                        matches,
-                        comparisons,
-                        preprocessing_comparisons
-                    ) = function(
-                        text,
-                        pattern
+                    col1, col2 = st.columns(2)
+
+                    col1.metric(
+                        "Preprocessing Comparisons",
+                        f'{result["preprocessing_comparisons"]:,}'
+                    )
+
+                    col2.metric(
+                        "Total Comparisons",
+                        f'{result["total_comparisons"]:,}'
+                    )
+
+                if result["matches"]:
+
+                    st.success("Pattern found!")
+
+                else:
+
+                    st.warning("The search pattern was not found.")
+
+                st.divider()
+
+            # ==================================
+            # 7. COMPARE BOTH ALGORITHMS
+            # ==================================
+
+            if algorithm == "Compare Both":
+
+                naive = results["Naive"]
+                kmp = results["KMP"]
+
+                st.header("5. Algorithm Comparison")
+
+                # Verify results internally
+
+                if naive["matches"] == kmp["matches"]:
+
+                    st.success(
+                        "Both algorithms returned identical matching results."
                     )
 
                 else:
 
-                    matches, comparisons = function(
-                        text,
-                        pattern
+                    st.error(
+                        "The algorithms returned different matching results."
                     )
 
-                end = time.perf_counter()
+                # Comparison table
 
-                execution_times.append(end - start)
+                comparison_table = {
 
+                    "Measurement": [
+                        "Search Pattern",
+                        "Number of matches",
+                        "Search character comparisons",
+                        "Preprocessing comparisons",
+                        "Total comparisons",
+                        "Median execution time (seconds)"
+                    ],
 
-            # Calculate total comparisons
+                    "Naive": [
+                        pattern,
+                        len(naive["matches"]),
+                        naive["comparisons"],
+                        "N/A",
+                        naive["total_comparisons"],
+                        naive["execution_time"]
+                    ],
 
-            total_comparisons = (
-                comparisons + preprocessing_comparisons
-            )
+                    "KMP": [
+                        pattern,
+                        len(kmp["matches"]),
+                        kmp["comparisons"],
+                        kmp["preprocessing_comparisons"],
+                        kmp["total_comparisons"],
+                        kmp["execution_time"]
+                    ]
+                }
 
+                st.subheader("Final Performance Comparison")
 
-            # Store results
-
-            results[name] = {
-
-                "matches": matches,
-
-                "comparisons": comparisons,
-
-                "preprocessing_comparisons": (
-                    preprocessing_comparisons
-                ),
-
-                "total_comparisons": total_comparisons,
-
-                "execution_time": statistics.median(
-                    execution_times
-                )
-            }
-
-
-      # ==================================
-# 6. DISPLAY RESULTS
-# ==================================
-
-for name, result in results.items():
-
-    st.subheader(name)
-
-    col1, col2, col3 = st.columns(3)
-
-    col1.metric(
-        "Number of Matches",
-        len(result["matches"])
-    )
-
-    col2.metric(
-        "Search Comparisons",
-        f'{result["comparisons"]:,}'
-    )
-
-    col3.metric(
-        "Median Execution Time",
-        f'{result["execution_time"]:.8f} seconds'
-    )
-
-    if name == "KMP":
-
-        col1, col2 = st.columns(2)
-
-        col1.metric(
-            "Preprocessing Comparisons",
-            f'{result["preprocessing_comparisons"]:,}'
-        )
-
-        col2.metric(
-            "Total Comparisons",
-            f'{result["total_comparisons"]:,}'
-        )
-
-    if result["matches"]:
-        st.success("Pattern found!")
-    else:
-        st.warning("The search pattern was not found.")
-
-    st.divider()
-
-
-# ==================================
-# 7. COMPARE BOTH ALGORITHMS
-# ==================================
-
-if algorithm == "Compare Both":
-
-    naive = results["Naive"]
-    kmp = results["KMP"]
-
-    st.header("5. Algorithm Comparison")
-
-    # Verify results internally without displaying positions
-    if naive["matches"] == kmp["matches"]:
-
-        st.success(
-            "Both algorithms returned identical matching results."
-        )
-
-    else:
-
-        st.error(
-            "The algorithms returned different matching results."
-        )
-
-    # Comparison table
-
-    comparison_table = {
-
-        "Measurement": [
-            "Search Pattern",
-            "Number of matches",
-            "Search character comparisons",
-            "Preprocessing comparisons",
-            "Total comparisons",
-            "Median execution time (seconds)"
-        ],
-
-        "Naive": [
-            pattern,
-            len(naive["matches"]),
-            naive["comparisons"],
-            "N/A",
-            naive["total_comparisons"],
-            naive["execution_time"]
-        ],
-
-        "KMP": [
-            pattern,
-            len(kmp["matches"]),
-            kmp["comparisons"],
-            kmp["preprocessing_comparisons"],
-            kmp["total_comparisons"],
-            kmp["execution_time"]
-        ]
-    }
-
-    st.subheader("Final Performance Comparison")
-
-    st.table(comparison_table)
+                st.table(comparison_table)
