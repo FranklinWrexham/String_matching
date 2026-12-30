@@ -268,131 +268,109 @@ if st.button("Run Search", type="primary"):
             }
 
 
-        # ==================================
-        # 6. DISPLAY RESULTS
-        # ==================================
+      # ==================================
+# 6. DISPLAY RESULTS
+# ==================================
 
-        for name, result in results.items():
+for name, result in results.items():
 
-            st.subheader(name)
+    st.subheader(name)
 
-            col1, col2, col3 = st.columns(3)
+    col1, col2, col3 = st.columns(3)
 
-            col1.metric(
-                "Matches Found",
-                len(result["matches"])
-            )
+    col1.metric(
+        "Number of Matches",
+        len(result["matches"])
+    )
 
-            col2.metric(
-                "Search Comparisons",
-                f'{result["comparisons"]:,}'
-            )
+    col2.metric(
+        "Search Comparisons",
+        f'{result["comparisons"]:,}'
+    )
 
-            col3.metric(
-                "Median Execution Time",
-                f'{result["execution_time"]:.8f} seconds'
-            )
+    col3.metric(
+        "Median Execution Time",
+        f'{result["execution_time"]:.8f} seconds'
+    )
 
+    if name == "KMP":
 
-            # Additional KMP measurements
+        col1, col2 = st.columns(2)
 
-            if name == "KMP":
+        col1.metric(
+            "Preprocessing Comparisons",
+            f'{result["preprocessing_comparisons"]:,}'
+        )
 
-                st.write("KMP Preprocessing Information")
+        col2.metric(
+            "Total Comparisons",
+            f'{result["total_comparisons"]:,}'
+        )
 
-                col1, col2 = st.columns(2)
+    if result["matches"]:
+        st.success("Pattern found!")
+    else:
+        st.warning("The search pattern was not found.")
 
-                col1.metric(
-                    "LPS Preprocessing Comparisons",
-                    f'{result["preprocessing_comparisons"]:,}'
-                )
-
-                col2.metric(
-                    "Total Comparisons",
-                    f'{result["total_comparisons"]:,}'
-                )
-
-
-            # Display matching positions
-
-            if result["matches"]:
-
-                st.success("Pattern found!")
-
-                st.write(
-                    "Matching positions (zero-based):"
-                )
-
-                st.write(result["matches"])
-
-            else:
-
-                st.warning(
-                    "The search pattern was not found."
-                )
-
-            st.divider()
+    st.divider()
 
 
-            # ==================================
-        # 7. COMPARE BOTH ALGORITHMS
-        # ==================================
+# ==================================
+# 7. COMPARE BOTH ALGORITHMS
+# ==================================
 
-        if algorithm == "Compare Both":
+if algorithm == "Compare Both":
 
-            naive = results["Naive"]
-            kmp = results["KMP"]
+    naive = results["Naive"]
+    kmp = results["KMP"]
 
-            st.header("5. Algorithm Comparison")
+    st.header("5. Algorithm Comparison")
 
-            # Verify matching positions
+    # Verify results internally without displaying positions
+    if naive["matches"] == kmp["matches"]:
 
-            if naive["matches"] == kmp["matches"]:
+        st.success(
+            "Both algorithms returned identical matching results."
+        )
 
-                st.success(
-                    "Both algorithms returned identical matching positions."
-                )
+    else:
 
-            else:
+        st.error(
+            "The algorithms returned different matching results."
+        )
 
-                st.error(
-                    "The algorithms returned different matching positions."
-                )
+    # Comparison table
 
-            # Comparison table
+    comparison_table = {
 
-            comparison_table = {
+        "Measurement": [
+            "Search Pattern",
+            "Number of matches",
+            "Search character comparisons",
+            "Preprocessing comparisons",
+            "Total comparisons",
+            "Median execution time (seconds)"
+        ],
 
-                "Measurement": [
+        "Naive": [
+            pattern,
+            len(naive["matches"]),
+            naive["comparisons"],
+            "N/A",
+            naive["total_comparisons"],
+            naive["execution_time"]
+        ],
 
-                    "Search Pattern",
-                    "Number of matches",
-                    "Search character comparisons",
-                    "Preprocessing comparisons",
-                    "Total comparisons",
-                    "Median execution time (seconds)"
-                ],
+        "KMP": [
+            pattern,
+            len(kmp["matches"]),
+            kmp["comparisons"],
+            kmp["preprocessing_comparisons"],
+            kmp["total_comparisons"],
+            kmp["execution_time"]
+        ]
+    }
 
-                "Naive": [
+    st.subheader("Final Performance Comparison")
 
-                    pattern,
-                    len(naive["matches"]),
-                    naive["comparisons"],
-                    "N/A",
-                    naive["total_comparisons"],
-                    naive["execution_time"]
-                ],
-
-                "KMP": [
-
-                    pattern,
-                    len(kmp["matches"]),
-                    kmp["comparisons"],
-                    kmp["preprocessing_comparisons"],
-                    kmp["total_comparisons"],
-                    kmp["execution_time"]
-                ]
-            }
-
-            # Display comparison table
-            st.table(comparison_table)
+    st.table(comparison_table)
